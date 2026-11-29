@@ -1,13 +1,21 @@
 # Test bundle: wireless CarPlay on a head unit with no Wi-Fi chip
 
-For owners who want to try this before it is in the official mods. It has run on **one car**: a
-Hyundai Santa Fe, US, `TM23.USA.0000.V016.010.260903`. Read "What can go wrong" first.
+For owners who want to try this before it is in the official mods. This bundle has run on **one
+car**: a Hyundai Santa Fe, US, `TM23.USA.0000.V016.010.260903`. Read "What can go wrong" first.
+
+The mod, its driver patch and the `usbguard` service are by dibble9012 (Kyle Dibble-Dabney),
+from [HMG-API PR #104](https://github.com/Open-HMG/HMG-API/pull/104), who built it for and ran
+it on a Kia Niro EV. The adapter's driver is Realtek's, from
+[morrownr/8821au-20210708](https://github.com/morrownr/8821au-20210708). Santa Fe support and
+this bundle are by Geijoh.
 
 ## What you need
 
 - A head unit this mod has a driver for, on exactly this software:
-  - Hyundai Santa Fe (TM23), US, 260903: tested.
-  - Kia Niro EV (SG2EV), US, 260507: the driver is there, **no CarPlay session has run on one**.
+  - Hyundai Santa Fe (TM23), US, 260903: this bundle was tested on it.
+  - Kia Niro EV (SG2EV), US, 260507: dibble9012 ran the mod on one (hotspot and CarPlay sessions
+    of up to 7.5 minutes, HMG-API PR #104). **This bundle has not been run on a Niro**, and
+    nobody else has reported one.
 - HMG-API 1.1.0.
 - A TP-Link Archer T2U Nano or Nano AC600 (USB ID `2357:011e`). No other adapter works.
 - An iPhone already paired with the car over Bluetooth.
