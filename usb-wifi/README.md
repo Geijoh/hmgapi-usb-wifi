@@ -96,6 +96,15 @@ Removing the mod puts the stock `bcmdhd.ko` back.
   directory). With the adapter, the wait set 700 at each of the 16 plug-ins logged on the Santa
   Fe (2026-11-23 and 11-25), before the 0.2 s loop did.
 
+  It also keeps the unit's Ethernet port off the hotspot's subnet. With ADB over TCP on
+  (`persist.service.adb.tcp.enable=1`, which NEMESIS's "Enable ADB accessibility" package sets at
+  each boot), the car's init gives `eth0` the address `192.168.0.123/24`. The hotspot is
+  `192.168.0.1/24`, and the Ethernet route comes first: the phone joins the hotspot, gets no
+  DHCP answer, and no CarPlay session starts. While the adapter is in, the service takes that
+  address off `eth0` (it looks every 5 s) and puts it back when the adapter is out. So ADB over
+  Ethernet doesn't work while the adapter is plugged in. Seen and fixed on the Santa Fe on
+  2026-11-28: no session with the address there, a session 17 s after the plug-in with the guard.
+
 ## Gates: stock driver, and units whose Wi-Fi works
 
 The mod replaces the Broadcom driver, so:

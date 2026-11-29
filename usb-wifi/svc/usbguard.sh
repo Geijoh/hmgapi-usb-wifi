@@ -16,6 +16,13 @@
 # node in the bus directory (inotify, toolbox's notify) and closes the directory at once if the
 # adapter is on the bus: about 0.02 s on the car. The 0.2 s loop opens it again, and still
 # closes it should the wait ever miss a plug-in.
+#
+# Every car: ADB over TCP (persist.service.adb.tcp.enable=1; a NEMESIS package sets it at each
+# boot) makes init give the unit's Ethernet port 192.168.0.123/24. That is the hotspot's own
+# subnet (192.168.0.1/24), and the Ethernet route comes first: answers to the phone leave on
+# Ethernet, so the phone joins the hotspot, gets no DHCP answer, and no session starts. While
+# the adapter is in, that address is taken off (looked for every 5 s, as it can be set at any
+# time); it is put back when the adapter is gone or the service stops.
 P=${USBGUARD_PARAM:-/sys/module/tcc_dwc_otg/parameters/vbus_control_enable}
 V=${USBGUARD_VID:-2357}
 D=${USBGUARD_PID:-011e}
@@ -23,6 +30,11 @@ DEVS=${USBGUARD_DEVS:-/sys/bus/usb/devices}
 B=${USBGUARD_BUSDIR:-/dev/bus/usb/001}
 NOTIFY="notify -c 1 -m 256"   # returns at the first new entry (IN_CREATE)
 [ -n "$USBGUARD_NOTIFY" ] && NOTIFY=$USBGUARD_NOTIFY
+E=${USBGUARD_ETH:-eth0}
+A=${USBGUARD_ADDR:-192.168.0.123/24}
+IP=${USBGUARD_IP:-ip}
+took=
+n=0
 BLOCK=
 case "${USBGUARD_BLOCK-$(getprop ro.product.name 2>/dev/null)}" in 1|*tm23*) BLOCK=1;; esac
 
@@ -45,8 +57,8 @@ if [ -n "$BLOCK" ]; then
     done
     echo "$(date) adapter guard: the wait for a plug-in ended (notify failed), only the 0.2 s loop guards now" ) &
   W=$!
-  trap 'kill $W 2>/dev/null; chmod 755 "$B"; exit' TERM INT
 fi
+trap 'kill $W 2>/dev/null; [ -n "$BLOCK" ] && chmod 755 "$B"; [ -n "$took" ] && $IP addr add $A brd + dev $E; exit' TERM INT
 while true; do
   if there; then want=0; else want=1; fi
   if [ "$(cat $P)" != "$want" ]; then
@@ -59,6 +71,22 @@ while true; do
     if [ $cur != $mode ]; then
       chmod $mode $B
       echo "$(date) adapter guard: $B mode=$mode"
+    fi
+  fi
+  if [ $want = 0 ]; then
+    if [ $n = 0 ]; then
+      case "$($IP -4 addr show dev $E 2>/dev/null)" in *"inet $A "*)
+        $IP addr del $A dev $E && took=1
+        echo "$(date) adapter guard: $E $A taken off (the hotspot's subnet), back when the adapter is out";;
+      esac
+    fi
+    n=$(( (n + 1) % 25 ))
+  else
+    n=0
+    if [ -n "$took" ]; then
+      $IP addr add $A brd + dev $E
+      took=
+      echo "$(date) adapter guard: $E $A back"
     fi
   fi
   sleep 0.2

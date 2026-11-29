@@ -59,9 +59,21 @@ while [ -d "$d" ]; do
 done
 exit 1
 N
+  # the unit's ip, for one address: $G/eth says the Ethernet port has it
+  cat > $G/ip <<N
+case "\$*" in
+  "-4 addr show dev eth0") [ -f $G/eth ] && echo "    inet 192.168.0.123/24 brd 192.168.0.255 scope global eth0";;
+  "addr del 192.168.0.123/24 dev eth0") rm $G/eth;;
+  "addr add 192.168.0.123/24 brd + dev eth0") : > $G/eth;;
+  *) echo "ip \$*: not expected" >&2; exit 1;;
+esac
+N
+  : > $G/eth
+  USBGUARD_IP="sh $G/ip" \
   USBGUARD_PARAM=$G/param USBGUARD_DEVS=$G/devs USBGUARD_BUSDIR=$G/bus USBGUARD_BLOCK=$1 USBGUARD_NOTIFY="sh $G/notify" \
     sh usb-wifi/svc/usbguard.sh > $G/log 2>&1 & GP=$!
   sleep 0.5
+  check "adapter out: the Ethernet address on the hotspot's subnet is left alone" yes "$([ -f $G/eth ] && echo yes)"
   mode() { ls -ld $G/bus | awk '{print (substr($1,1,10)=="drwx------") ? 700 : 755}'; }
   mkdir -p $G/devs/1-1; echo 2357 > $G/devs/1-1/idVendor; echo 011e > $G/devs/1-1/idProduct; : > $G/bus/002
   sleep 1
@@ -69,13 +81,20 @@ N
   if [ "$1" = 1 ]; then want=700 events=1; else want=755 events=0; fi
   check "adapter in: bus directory mode" $want "$(mode)"
   check "adapter in: closed by the plug-in event (Santa Fe only)" $events "$(grep -c 'at plug-in' $G/log)"
+  check "adapter in: the Ethernet address on the hotspot's subnet is taken off" "" "$([ -f $G/eth ] && echo yes)"
   rm -r $G/devs/1-1 $G/bus/002; sleep 1
+  check "adapter out: the Ethernet address is back" yes "$([ -f $G/eth ] && echo yes)"
   check "adapter out: port power control on" 1 "$(cat $G/param)"
   check "adapter out: bus directory 755" 755 "$(mode)"
   mkdir -p $G/devs/1-2; echo 05ac > $G/devs/1-2/idVendor; echo 12a8 > $G/devs/1-2/idProduct; : > $G/bus/003
   sleep 1
   check "another device in: bus directory stays 755" 755 "$(mode)"
   check "another device in: no plug-in close" $events "$(grep -c 'at plug-in' $G/log)"
+  # an address that wasn't there is not added: adapter in and out again with the port bare
+  rm $G/eth; rm -r $G/devs/1-2; mkdir -p $G/devs/1-1; echo 2357 > $G/devs/1-1/idVendor; echo 011e > $G/devs/1-1/idProduct
+  sleep 1; rm -r $G/devs/1-1; sleep 1
+  check "no Ethernet address before: none added afterwards" "" "$([ -f $G/eth ] && echo yes)"
+  check "nothing the fake ip didn't expect" 0 "$(grep -c 'not expected' $G/log)"
   kill $GP; wait $GP 2>/dev/null || true
 }
 guard 1   # Santa Fe: locks the bus directory while the adapter is in
