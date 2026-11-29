@@ -65,6 +65,8 @@ unit's product and refuses any other.
 
 ## Using it
 
+To try it today, with the test build of the Wireless mod it needs: [TESTING.md](../TESTING.md).
+
 1. Install `wireless-carplay-aa`, apply, restart, switch on the unit's own hotspot once, and look
    at the Car Report's `wifi` line. `seen` means a Wi-Fi chip answered: the unit has working
    Wi-Fi and doesn't need this mod (on a Santa Fe it refuses to install; on a Niro it can't tell,
