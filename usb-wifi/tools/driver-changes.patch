@@ -146,3 +146,59 @@ index 10f8f23..91b6087 100644
  	cmd_num = rtw_android_cmdstr_to_num(command);
  
  	switch (cmd_num) {
+diff --git a/os_dep/linux/usb_intf.c b/os_dep/linux/usb_intf.c
+--- a/os_dep/linux/usb_intf.c
++++ b/os_dep/linux/usb_intf.c
+@@ -1276,6 +1276,25 @@
+ 
+ }
+ 
++/*
++ * The head unit's wired Android Auto stack opens every new USB device through usbfs and sends
++ * it Android Open Accessory vendor requests; the adapter's control endpoint then stops
++ * answering. usbfs finds a device by its dev_t (usbdev_lookup_by_devt), so while this driver
++ * holds the adapter, give the device a dev_t no device node has: the open fails with ENODEV.
++ * The bit is in the minor number, above any real USB bus and device number. It must be off
++ * again before the USB core removes the device (the core uses dev_t to remove the node).
++ */
++#define USBFS_HIDE_BIT 0x00080000U
++static void usbfs_hide(struct usb_interface *intf, int hide)
++{
++	struct usb_device *udev = interface_to_usbdev(intf);
++
++	if (hide)
++		udev->dev.devt |= USBFS_HIDE_BIT;
++	else
++		udev->dev.devt &= ~USBFS_HIDE_BIT;
++}
++
+ static int rtw_drv_init(struct usb_interface *pusb_intf, const struct usb_device_id *pdid)
+ {
+ 	_adapter *padapter = NULL;
+@@ -1287,6 +1306,8 @@
+ 
+ 	/* RTW_INFO("+rtw_drv_init\n"); */
+ 
++	usbfs_hide(pusb_intf, 1);
++
+ 	/* step 0. */
+ 	process_spec_devid(pdid);
+ 
+@@ -1361,6 +1382,8 @@
+ 	if (status != _SUCCESS)
+ 		usb_dvobj_deinit(pusb_intf);
+ exit:
++	if (status != _SUCCESS)
++		usbfs_hide(pusb_intf, 0);
+ 	return status == _SUCCESS ? 0 : -ENODEV;
+ }
+ 
+@@ -1378,6 +1401,8 @@
+ 
+ 	RTW_INFO("+rtw_dev_remove\n");
+ 
++	usbfs_hide(pusb_intf, 0);
++
+ 	dvobj->processing_dev_remove = _TRUE;
+ 
+ 	/* TODO: use rtw_os_ndevs_deinit instead at the first stage of driver's dev deinit function */
