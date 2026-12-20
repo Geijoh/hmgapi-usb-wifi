@@ -38,7 +38,11 @@ unit's product and refuses any other.
      (`HalPwrSeqCmdParsing: Fail to polling Offset[0x6]`). `usbguard` sets `/dev/bus/usb/001` to
      700 while the adapter is in, which stops the probe. With it the car shows "Only the charging
      mode is supported…" at plug-in and "This device is not supported by the Media function"
-     about 30 s later; both can be ignored.
+     about 30 s later; both can be ignored. The TM23 driver also blocks the probe itself: while it
+     holds the adapter it changes the USB device's `dev_t`, so usbfs can't find the device and
+     the open fails. On the car that held through 3 plug-ins with the bus directory left open.
+     It can't replace `usbguard`: at boot with the adapter in, the probe came 5 s before the
+     driver loaded, and the adapter wedged.
   2. **The hotspot's name (solved in HMG-API 1.1.0-rc.7).** The car tells the iPhone the CarPlay
      entry of `/data/misc/wifi/softap.conf`, but older builds started the hotspot under the other
      entry's name, so the phone looked for a network that wasn't there. On HMG-API before
@@ -148,7 +152,10 @@ rebuilds `files/<car>/bcmdhd-rtl8811au.ko` from public sources:
 
 **Reproducibility.** On 2026-11-18 the real script, downloading its sources, rebuilt both files
 byte for byte: `files/sg2ev` `11be86663f4897131d4179f35d028efe` and `files/tm23`
-`f0e5c792c2e204c5165ef78e75aa84f3`. The Ubuntu image is pinned by tag and the compiler by apt's
+`f0e5c792c2e204c5165ef78e75aa84f3`. Since then `files/tm23` was rebuilt once (2026-12-19,
+`69d2157cf2e5b77995a60fdedbda4710`) with the usbfs block added to the patch; that build wasn't
+repeated. `files/sg2ev` is still the 2026-11-18 file, without the block: the Niro hasn't been seen
+to need it, and a rebuild for it isn't tested on a car. The Ubuntu image is pinned by tag and the compiler by apt's
 current package, not by digest, so a later rebuild can differ without anything being wrong.
 
 **What it is not.** No source for either car's exact kernel is public. The module is built
