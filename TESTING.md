@@ -25,7 +25,7 @@ this bundle are by Geijoh.
 
 | Package | From | What it is |
 |---|---|---|
-| `usb-wifi-1.0.0-rc.2.zip` | this repo's releases | the adapter's driver and the `usbguard` service |
+| `usb-wifi-1.0.0-rc.3.zip` | this repo's releases | the adapter's driver and the `usbguard` service |
 | `wireless-carplay-aa-2.2.1-alpha.1-usbwifi-test.zip` | [Geijoh/hmgapi-wireless-cp-aa releases](https://github.com/Geijoh/hmgapi-wireless-cp-aa/releases) | Wireless CarPlay + Android Auto 2.2.0 with two changes, below |
 
 The Wireless package is **not** the official mod and is not signed by its authors. It is 2.2.0
@@ -47,7 +47,7 @@ Over adb, with both zips pushed to `/data/local/tmp`:
 ```
 adb shell hmgapid engine remove wireless-carplay-aa     # only if the official Wireless mod is installed
 adb shell hmgapid engine install /data/local/tmp/wireless-carplay-aa-2.2.1-alpha.1-usbwifi-test.zip
-adb shell hmgapid engine install /data/local/tmp/usb-wifi-1.0.0-rc.2.zip
+adb shell hmgapid engine install /data/local/tmp/usb-wifi-1.0.0-rc.3.zip
 adb shell hmgapid engine plan                            # read it: no "problem" lines
 adb shell hmgapid engine apply
 adb shell hmgapid reboot

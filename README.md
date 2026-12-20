@@ -59,7 +59,7 @@ CI runs HMG-API's mod workflow on every push and pull request, pinned to the SDK
 
 Versions follow HMG-API's
 [docs/releasing.md](https://github.com/Open-HMG/HMG-API/blob/main/docs/releasing.md). A
-pre-release (`v1.0.0-rc.2`) is a GitHub pre-release, never "Latest", and isn't added to HMG-API's
+pre-release (`v1.0.0-rc.3`) is a GitHub pre-release, never "Latest", and isn't added to HMG-API's
 catalogue.
 
 Setup (done): the author key is `f4b5f7f3-08d9-83e9-8d77-d3f993232500`. Its public half is
