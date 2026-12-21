@@ -1,0 +1,37 @@
+[nemesis]
+version=1.2
+id=usbwifi.rtl8811au
+name=USB Wi-Fi Adapter (RTL8811AU)
+type=service
+package-version=0.1.2
+short-desc="Hotspot on a TP-Link Archer T2U Nano, for wireless CarPlay."
+detailed-desc="For a Santa Fe (TM23, USA, 260903) with no working built-in Wi-Fi. Puts a driver for the TP-Link Archer T2U Nano / Nano AC600 (USB 2357:011e) in place of the built-in module's, so the car's own hotspot runs on the adapter as wlan0."
+changelog="Starts the hotspot whenever the adapter is in without one."
+; The driver is built for this car's kernel (TCC897X, 32-bit). On another car it can crash the unit
+; (usb-wifi/README.md, The driver), so this is not `any`. `os` is ro.build.product, `models` the folder
+; name under /system/onebin.
+os=TM23.USA.*.260903
+models=tm23_us
+; wireless.projection: the Wi-Fi and hotspot permission files, and the projection AP at boot
+depends=usb-handler@>=1.17,wireless.projection@>=2.0.7
+
+; LivePatch serves the driver over the stock file; uninstall brings the stock one back.
+[file.1]
+target=/system/wifi/bcmdhd.ko
+source=files/bcmdhd-rtl8811au.ko
+
+; usb-wifi/svc/usbguard.sh, as it is: keeps the car's USB probe and port power control off the adapter
+[service.0]
+name=usbguard
+kind=sh
+path=svc/usbguard.sh
+uid=root
+mode=restart
+
+; starts the hotspot while the adapter is in and has none (svc/hotspot.sh says why)
+[service.1]
+name=hotspot
+kind=sh
+path=svc/hotspot.sh
+uid=root
+mode=restart
