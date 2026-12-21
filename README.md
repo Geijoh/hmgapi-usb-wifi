@@ -39,6 +39,18 @@ over USB has to be off, and the adapter has to be pulled before it goes back on.
   the install in NEMESIS Manager.
 - **adb**: `adb push` the zip, then `hmgapid engine install <zip>`, `plan`, `apply`.
 
+## NEMESIS without HMG-API (test build)
+
+`nemesis/` holds a second, native NEMESIS package, id `usbwifi.rtl8811au`, for a car that runs
+NEMESIS 1.17 or newer and no HMG-API. It is not part of a release yet. It serves the same TM23
+driver over `/system/wifi/bcmdhd.ko` through LivePatch, runs `usbguard`, and starts the hotspot
+when the adapter is in. It needs `wireless.projection` 2.0.7 or newer, and `projection.carplay-aa`
+for CarPlay. Build it with `nemesis/build.sh` (the comments at its top name what it needs).
+
+Tested once, on a Santa Fe (TM23, USA, 260903): wireless CarPlay ran with the adapter in when the
+car came on. An adapter plugged in later than that gets a hotspot but no CarPlay, because
+`projection.carplay-aa` only offers CarPlay shortly after the car comes on. Niro: no package.
+
 [Installing and removing mods](https://github.com/Open-HMG/HMG-API/wiki/Installing-and-removing-mods)
 has the steps. An update must be signed with the same author key as the installed version, so a
 test build signed with another key installs only after it is removed. Every release here is
