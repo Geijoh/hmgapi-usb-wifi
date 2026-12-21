@@ -47,10 +47,11 @@ driver over `/system/wifi/bcmdhd.ko` through LivePatch, runs `usbguard`, and sta
 when the adapter is in. It needs `wireless.projection` 2.0.7 or newer, and `projection.carplay-aa`
 for CarPlay. Build it with `nemesis/build.sh` (the comments at its top name what it needs).
 
-Tested once, on a Santa Fe (TM23, USA, 260903): wireless CarPlay ran with the adapter in when the
-car came on. An adapter plugged in later than that gets a hotspot but no CarPlay, because
-`projection.carplay-aa` only offers CarPlay shortly after the car comes on; turning the iPhone's
-Bluetooth off and on then starts it. Niro: no package.
+Tested on one Santa Fe (TM23, USA, 260903) with `projection.carplay-aa` 1.0.16: wireless CarPlay
+starts with the adapter in when the car comes on, and about 25 s after the adapter goes in later. For
+the later case the package asks `projection.carplay-aa` to offer CarPlay again, through an action
+that is internal to that package; if an update of it takes the action away, turn the iPhone's
+Bluetooth off and on instead. Niro: no package.
 
 [Installing and removing mods](https://github.com/Open-HMG/HMG-API/wiki/Installing-and-removing-mods)
 has the steps. An update must be signed with the same author key as the installed version, so a
