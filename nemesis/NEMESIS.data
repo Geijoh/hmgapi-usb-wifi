@@ -3,10 +3,10 @@ version=1.2
 id=usbwifi.rtl8811au
 name=USB Wi-Fi Adapter (RTL8811AU)
 type=service
-package-version=0.1.2
+package-version=0.1.3
 short-desc="Hotspot on a TP-Link Archer T2U Nano, for wireless CarPlay."
 detailed-desc="For a Santa Fe (TM23, USA, 260903) with no working built-in Wi-Fi. Puts a driver for the TP-Link Archer T2U Nano / Nano AC600 (USB 2357:011e) in place of the built-in module's, so the car's own hotspot runs on the adapter as wlan0."
-changelog="Starts the hotspot whenever the adapter is in without one."
+changelog="Hotspot also starts after the adapter is pulled and put back."
 ; The driver is built for this car's kernel (TCC897X, 32-bit). On another car it can crash the unit
 ; (usb-wifi/README.md, The driver), so this is not `any`. `os` is ro.build.product, `models` the folder
 ; name under /system/onebin.

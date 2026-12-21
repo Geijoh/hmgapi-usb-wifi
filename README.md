@@ -49,7 +49,8 @@ for CarPlay. Build it with `nemesis/build.sh` (the comments at its top name what
 
 Tested once, on a Santa Fe (TM23, USA, 260903): wireless CarPlay ran with the adapter in when the
 car came on. An adapter plugged in later than that gets a hotspot but no CarPlay, because
-`projection.carplay-aa` only offers CarPlay shortly after the car comes on. Niro: no package.
+`projection.carplay-aa` only offers CarPlay shortly after the car comes on; turning the iPhone's
+Bluetooth off and on then starts it. Niro: no package.
 
 [Installing and removing mods](https://github.com/Open-HMG/HMG-API/wiki/Installing-and-removing-mods)
 has the steps. An update must be signed with the same author key as the installed version, so a
