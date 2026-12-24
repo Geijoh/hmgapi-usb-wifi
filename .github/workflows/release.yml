@@ -1,6 +1,6 @@
 # A release from a tag v<version>, refused unless it's usb-wifi/mod.json's version: CI on
 # the tag (HMG-API's mod workflow), then the package signed with the author key, its
-# NEMESIS packages and SHA256SUMS, attached to a *draft* GitHub release. Publishing it
+# NEMESIS packages, the native NEMESIS package and SHA256SUMS, attached to a *draft* GitHub release. Publishing it
 # stays a person's call. The run's summary has the line a HMG-API pre-release pins the
 # mod with (tools/release-mods.txt), or for a final the tools/catalog.py add command.
 #
@@ -113,7 +113,18 @@ jobs:
           test -s "$k/mod.key" || { echo "MOD_KEY is missing (the release environment's secret)"; exit 1; }
           echo "MOD_KEY_FILE=$k/mod.key" >> "$GITHUB_ENV"
 
+      # nemesis/build.sh checks and zips the native package with NEMESIS's own tool
+      - name: NEMESIS's package tool
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: xwtk/hmg_nemesis
+          ref: 9ef61e29dd4916668851663cdd717b8f471375fe
+          path: .nemesis-src
+          persist-credentials: false
+
       - name: Signed package and NEMESIS packages
+        env:
+          NEMESIS_SRC: ${{ github.workspace }}/.nemesis-src
         run: .github/release.sh "$GITHUB_REF_NAME" "$MOD_KEY_FILE"
 
       - name: Forget the key

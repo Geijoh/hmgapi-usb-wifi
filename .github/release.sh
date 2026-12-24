@@ -1,8 +1,8 @@
 #!/bin/sh
 # The release files for one tag: the mod signed with the author key, its NEMESIS
-# packages and SHA256SUMS, in out/assets. Run by .github/workflows/release.yml; runs
+# packages, the native NEMESIS package (nemesis/) and SHA256SUMS, in out/assets. Run by .github/workflows/release.yml; runs
 # the same on a computer:
-#   HMGAPI_SDK=<unpacked SDK> .github/release.sh <tag> <author key>
+#   HMGAPI_SDK=<unpacked SDK> NEMESIS_SRC=<clone of xwtk/hmg_nemesis> .github/release.sh <tag> <author key>
 # The tag must be v<mod.json version>. The key must be the private half of
 # .github/mod-key.pub: an update signed with another key doesn't install over the old
 # one (docs/mod-repos.md in HMG-API, section 5).
@@ -32,6 +32,12 @@ $ENG verify "$W" "$UUID"
 sh "$SDK/bin/mknemesismod.sh" "$Z" out/dist
 mkdir -p out/assets
 cp "$Z" out/dist/"$MOD-$V"-nemesis.zip out/dist/"$MOD-$V"-nemesis-package.zip out/assets/
+# the native NEMESIS package, for a car with no HMG-API: the package and a zip to unpack onto a USB stick.
+# NEMESIS packages carry no signature. d8 is the Android SDK's, found as the SDK's build-mod.sh finds it.
+NV=$(sed -n 's/^package-version=//p' nemesis/NEMESIS.data)
+D8=${D8:-$(ls -d "${ANDROID_HOME:-$HOME/Android}"/build-tools/*/d8 | tail -1)} sh nemesis/build.sh out/nemesis
+cp out/nemesis/usb/packages/usbwifi.rtl8811au.zip "out/assets/usbwifi.rtl8811au-$NV.zip"
+(cd out/nemesis/usb && zip -qr "../../assets/usbwifi.rtl8811au-$NV-usb.zip" .)
 (cd out/assets && sha256sum *.zip > SHA256SUMS && cat SHA256SUMS)
 # for the catalogue PR in HMG-API, once the release is published (a maintainer's); the
 # catalogue lists finals only, so for a pre-release the line a HMG-API pre-release pins it

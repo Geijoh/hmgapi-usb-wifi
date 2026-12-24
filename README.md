@@ -24,7 +24,9 @@ from a version tag, signed with the author key, and has:
 | `usb-wifi-<version>.zip` | The signed mod. HMG-API's USB-stick update (`HMGAPI/updates/`) and `adb`. |
 | `usb-wifi-<version>-nemesis.zip` | NEMESIS Manager: unzip onto the top level of a USB stick. |
 | `usb-wifi-<version>-nemesis-package.zip` | The NEMESIS package itself (id `hmgapi.usb-wifi`), for the Package Store and `nemesis install`. |
-| `SHA256SUMS` | Checksums of the three zips. |
+| `usbwifi.rtl8811au-<version>-usb.zip` | A car with NEMESIS and no HMG-API (Santa Fe TM23 only): unzip onto the top level of a USB stick. See [below](#nemesis-without-hmg-api-test-build). |
+| `usbwifi.rtl8811au-<version>.zip` | That NEMESIS package itself (id `usbwifi.rtl8811au`), for `nemesis install`. |
+| `SHA256SUMS` | Checksums of the zips. |
 
 ## Installing
 
@@ -42,7 +44,8 @@ over USB has to be off, and the adapter has to be pulled before it goes back on.
 ## NEMESIS without HMG-API (test build)
 
 `nemesis/` holds a second, native NEMESIS package, id `usbwifi.rtl8811au`, for a car that runs
-NEMESIS 1.17 or newer and no HMG-API. It is not part of a release yet. It serves the same TM23
+NEMESIS 1.17 or newer and no HMG-API. Releases from 1.0.0-rc.4 on carry it, with its own version
+number. It serves the same TM23
 driver over `/system/wifi/bcmdhd.ko` through LivePatch, runs `usbguard`, and starts the hotspot
 when the adapter is in. It needs `wireless.projection` 2.0.7 or newer, and `projection.carplay-aa`
 for CarPlay. Build it with `nemesis/build.sh` (the comments at its top name what it needs).
@@ -73,7 +76,7 @@ CI runs HMG-API's mod workflow on every push and pull request, pinned to the SDK
 
 Versions follow HMG-API's
 [docs/releasing.md](https://github.com/Open-HMG/HMG-API/blob/main/docs/releasing.md). A
-pre-release (`v1.0.0-rc.3`) is a GitHub pre-release, never "Latest", and isn't added to HMG-API's
+pre-release (`v1.0.0-rc.4`) is a GitHub pre-release, never "Latest", and isn't added to HMG-API's
 catalogue.
 
 Setup (done): the author key is `f4b5f7f3-08d9-83e9-8d77-d3f993232500`. Its public half is
