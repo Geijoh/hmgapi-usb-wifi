@@ -17,7 +17,7 @@ this bundle are by Geijoh.
     of up to 7.5 minutes, HMG-API PR #104). **This bundle has not been run on a Niro**, and
     nobody else has reported one.
 - HMG-API 1.1.0.
-- A TP-Link Archer T2U Nano or Nano AC600 (USB ID `2357:011e`). No other adapter works.
+- A TP-Link Archer T2U Nano or Nano AC600 (USB ID `2357:011e`). The driver and the services also take the other 25 USB IDs of RTL8811AU and RTL8821AU adapters (the list is in `usb-wifi/svc/usbguard.sh`), but none of those has been tried on a car.
 - An iPhone already paired with the car over Bluetooth.
 - A computer with adb, for the install below and to get out of trouble.
 

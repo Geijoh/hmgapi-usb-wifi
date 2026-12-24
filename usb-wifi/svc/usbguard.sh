@@ -24,8 +24,11 @@
 # the adapter is in, that address is taken off (looked for every 5 s, as it can be set at any
 # time); it is put back when the adapter is gone or the service stops.
 P=${USBGUARD_PARAM:-/sys/module/tcc_dwc_otg/parameters/vbus_control_enable}
-V=${USBGUARD_VID:-2357}
-D=${USBGUARD_PID:-011e}
+# Every USB ID the driver module takes (RTL8811AU and RTL8821AU adapters), as sysfs prints them. Only
+# 2357:011e (TP-Link Archer T2U Nano) has run on a car. usb-wifi/test.sh holds this list to the module's.
+IDS=${USBGUARD_IDS:-"0411:0242 0411:029b 04bb:0953 056e:4007 056e:400e 056e:400f 0846:9052 0bda:0811 0bda:0820 \
+0bda:0821 0bda:0823 0bda:8822 0bda:a811 0e66:0023 2001:3314 2001:3318 2019:ab32 20f4:804b \
+2357:011e 2357:011f 2357:0120 3823:6249 7392:a811 7392:a812 7392:a813 7392:b611"}
 DEVS=${USBGUARD_DEVS:-/sys/bus/usb/devices}
 B=${USBGUARD_BUSDIR:-/dev/bus/usb/001}
 NOTIFY="notify -c 1 -m 256"   # returns at the first new entry (IN_CREATE)
@@ -42,7 +45,7 @@ there() {  # the adapter is on the bus (no forks: this also runs between a plug-
   for d in $DEVS/*; do
     [ -f $d/idVendor ] || continue
     read v < $d/idVendor; read p < $d/idProduct
-    [ "$v" = "$V" ] && [ "$p" = "$D" ] && return 0
+    case " $IDS " in *" $v:$p "*) return 0;; esac
   done
   return 1
 }

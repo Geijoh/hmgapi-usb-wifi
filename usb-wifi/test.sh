@@ -90,6 +90,11 @@ N
   sleep 1
   check "another device in: bus directory stays 755" 755 "$(mode)"
   check "another device in: no plug-in close" $events "$(grep -c 'at plug-in' $G/log)"
+  mkdir -p $G/devs/1-3; echo 0bda > $G/devs/1-3/idVendor; echo a811 > $G/devs/1-3/idProduct
+  sleep 1
+  check "another adapter the driver takes (0bda:a811) in: port power control off" 0 "$(cat $G/param)"
+  rm -r $G/devs/1-3; sleep 1
+  check "... and out: port power control on" 1 "$(cat $G/param)"
   # an address that wasn't there is not added: adapter in and out again with the port bare
   rm $G/eth; rm -r $G/devs/1-2; mkdir -p $G/devs/1-1; echo 2357 > $G/devs/1-1/idVendor; echo 011e > $G/devs/1-1/idProduct
   sleep 1; rm -r $G/devs/1-1; sleep 1
@@ -97,6 +102,22 @@ N
   check "nothing the fake ip didn't expect" 0 "$(grep -c 'not expected' $G/log)"
   kill $GP; wait $GP 2>/dev/null || true
 }
+echo "== adapter IDs"
+# the services look for exactly the USB IDs the driver modules take
+ids() { python3 - "$@" <<'P'
+import re,sys
+for f in sys.argv[1:]:
+    b=open(f,'rb').read()
+    if f.endswith('.ko'): s={(v+b':'+p).decode().lower() for v,p in re.findall(rb'alias=usb:v([0-9A-F]{4})p([0-9A-F]{4})',b)}
+    else: s=set(re.findall(r'[0-9a-f]{4}:[0-9a-f]{4}',re.search(r'IDS=\$\{USBGUARD_IDS:-"([^"]*)"',b.decode()).group(1)))
+    print(len(s),' '.join(sorted(s)))
+P
+}
+W=$(ids usb-wifi/files/tm23/bcmdhd-rtl8811au.ko)
+check "the Santa Fe driver takes 26 USB IDs" 26 "${W%% *}"
+check "the Niro driver takes the same" "$W" "$(ids usb-wifi/files/sg2ev/bcmdhd-rtl8811au.ko)"
+check "usbguard.sh looks for the same" "$W" "$(ids usb-wifi/svc/usbguard.sh)"
+check "the NEMESIS package's hotspot.sh looks for the same" "$W" "$(ids nemesis/svc/hotspot.sh)"
 guard 1   # Santa Fe: locks the bus directory while the adapter is in
 guard 0   # anything else: leaves it alone
 exit $fail
