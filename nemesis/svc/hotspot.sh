@@ -9,11 +9,15 @@
 # So: while the adapter is on the bus and no hostapd is alive for 5 s, start the hotspot again.
 # shortcut: retries every ~27 s for as long as that holds, with no limit; add one if a broken adapter makes this loop a problem.
 D=${0%/*}/..
-ID=${USBGUARD_VID:-2357}${USBGUARD_PID:-011e}
+# the driver module's USB IDs: the same list as usb-wifi/svc/usbguard.sh (usb-wifi/test.sh checks both)
+IDS=${USBGUARD_IDS:-"0411:0242 0411:029b 04bb:0953 056e:4007 056e:400e 056e:400f 0846:9052 0bda:0811 0bda:0820 \
+0bda:0821 0bda:0823 0bda:8822 0bda:a811 0e66:0023 2001:3314 2001:3318 2019:ab32 20f4:804b \
+2357:011e 2357:011f 2357:0120 3823:6249 7392:a811 7392:a812 7392:a813 7392:b611"}
 
 adapter() {
   for d in /sys/bus/usb/devices/*; do
-    [ "$(cat $d/idVendor 2>/dev/null)$(cat $d/idProduct 2>/dev/null)" = "$ID" ] && return 0
+    v=; p=; { read -r v < $d/idVendor; read -r p < $d/idProduct; } 2>/dev/null
+    case " $IDS " in *" $v:$p "*) return 0;; esac
   done
   return 1
 }
