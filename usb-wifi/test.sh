@@ -102,6 +102,29 @@ N
   check "nothing the fake ip didn't expect" 0 "$(grep -c 'not expected' $G/log)"
   kill $GP; wait $GP 2>/dev/null || true
 }
+hotspot() {  # the NEMESIS package's hotspot service against a fake /sys and /proc, with its waits cut short
+  echo "== hotspot.sh"
+  H=$T/hot; mkdir -p $H/bin $H/sys/bus/usb/devices $H/proc/net
+  echo "9999.0 0" > $H/proc/uptime; : > $H/proc/net/arp
+  printf 'exec /bin/sleep 0.05\n' > $H/bin/sleep
+  printf 'echo 1\n' > $H/bin/getprop
+  printf 'echo restart >> %s/calls; mkdir -p %s/proc/200; echo hostapd > %s/proc/200/cmdline\n' $H $H $H > $H/bin/app_process
+  printf 'echo reoffer >> %s/calls\n' $H > $H/bin/am
+  chmod +x $H/bin/*; : > $H/calls
+  PATH=$H/bin:$PATH HOTSPOT_ROOT=$H sh nemesis/svc/hotspot.sh > $H/log 2>&1 & HP=$!
+  plug() { mkdir -p $H/sys/bus/usb/devices/1-1; echo 2357 > $H/sys/bus/usb/devices/1-1/idVendor; echo 011e > $H/sys/bus/usb/devices/1-1/idProduct; }
+  plug; sleep 1.5
+  check "adapter in, no hostapd: hotspot restarted once, then one re-offer" "restart reoffer" "$(tr '\n' ' ' < $H/calls | sed 's/ $//')"
+  sleep 1
+  check "same hostapd: nothing more" 2 "$(wc -l < $H/calls | tr -d ' ')"
+  # pulled and put back; the framework itself starts a new hostapd before the service's wait is over
+  rm -r $H/sys/bus/usb/devices/1-1 $H/proc/200; sleep 0.3
+  plug; mkdir $H/proc/300; echo hostapd > $H/proc/300/cmdline; sleep 1.5
+  check "framework's own new hostapd: re-offer, no restart" "restart reoffer reoffer" "$(tr '\n' ' ' < $H/calls | sed 's/ $//')"
+  rm -r $H/proc/300; mkdir $H/proc/400; echo hostapd > $H/proc/400/cmdline; echo "? (192.168.0.2) at aa wlan0" > $H/proc/net/arp; sleep 1.5
+  check "new hostapd with a phone on the hotspot: no re-offer" 3 "$(wc -l < $H/calls | tr -d ' ')"
+  kill $HP; wait $HP 2>/dev/null || true
+}
 echo "== adapter IDs"
 # the services look for exactly the USB IDs the driver modules take
 ids() { python3 - "$@" <<'P'
@@ -120,4 +143,5 @@ check "usbguard.sh looks for the same" "$W" "$(ids usb-wifi/svc/usbguard.sh)"
 check "the NEMESIS package's hotspot.sh looks for the same" "$W" "$(ids nemesis/svc/hotspot.sh)"
 guard 1   # Santa Fe: locks the bus directory while the adapter is in
 guard 0   # anything else: leaves it alone
+hotspot
 exit $fail
